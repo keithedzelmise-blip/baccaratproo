@@ -1,0 +1,46 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Private Registration</title>
+</head>
+<body>
+<h2>Register New User</h2>
+<form id="regForm">
+  Username: <input type="text" id="username" required><br><br>
+  Password: <input type="password" id="password" required><br><br>
+  Expiration:
+  <select id="expiration">
+    <option value="60000">1 Minute</option>
+    <option value="120000">2 Minutes</option>
+    <option value="259200000">3 Days</option>
+    <option value="604800000">7 Days</option>
+    <option value="1209600000">14 Days</option>
+    <option value="2592000000">1 Month</option>
+  </select><br><br>
+  <button type="submit">Register</button>
+</form>
+<div id="msg" style="color:green;margin-top:12px"></div>
+
+<script>
+const form = document.getElementById('regForm');
+form.onsubmit = function(e){
+  e.preventDefault();
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const duration = parseInt(document.getElementById('expiration').value);
+
+  if(!username || !password){ alert("Enter username and password"); return; }
+
+  let regs = JSON.parse(localStorage.getItem('registrations')||'{}');
+  if(regs[username]){ alert("Username exists"); return; }
+
+  const now = Date.now();
+  regs[username] = { password: password, start: now, end: now + duration };
+  localStorage.setItem('registrations', JSON.stringify(regs));
+  document.getElementById('msg').textContent = `User "${username}" registered successfully!`;
+  form.reset();
+};
+</script>
+</body>
+</html>
